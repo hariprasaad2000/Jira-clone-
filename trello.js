@@ -604,5 +604,35 @@ app.put("/issues" , authMiddleware , async function(req,res){
 
 
 
+//any error from the routes above ends up here, so one bad request can't stop the server
+app.use(function(err, req, res, next){
+    if (res.headersSent){
+        return next(err)
+    }
+
+    //an id or value in the wrong format, for example a broken link
+    if (err.name === "CastError" || err.name === "ValidationError"){
+        res.status(400).json({
+            message: "That link or value isn't valid"
+        })
+        return
+    }
+
+    //the request itself was bad, for example broken JSON
+    if (err.status >= 400 && err.status < 500){
+        res.status(err.status).json({
+            message: "That request isn't valid"
+        })
+        return
+    }
+
+    console.error(err)
+    res.status(500).json({
+        message: "Something went wrong, try again"
+    })
+})
+
+
+
 const PORT = process.env.PORT || 3008;
 app.listen(PORT)

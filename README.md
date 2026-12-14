@@ -133,10 +133,6 @@ Render's IP addresses under Network Access.
    `req.userId` before the route runs. Identity always comes from the verified
    token — never from the request body.
 
-## Known Limitations
-
-- Database errors inside a route aren't handled yet, so one can restart the server.
-
 ## Author
 
 Hari Prasaad — github.com/hariprasaad2000
