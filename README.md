@@ -4,6 +4,10 @@ A full-stack project management app inspired by Trello/Jira, built from scratch 
 Node.js, Express, and MongoDB. Users create organizations, add boards, and track
 work as issues that move across a Kanban board (Up Next → In Progress → Done).
 
+**Live app:** https://jira-clone-9sqf.onrender.com (the first load can take up to a minute)
+
+![A board with issues in the Up next, In progress and Done columns](docs/board.jpg)
+
 ## Features
 
 - **Authentication** — signup and signin with JWT (JSON Web Tokens)
