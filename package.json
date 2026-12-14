@@ -6,10 +6,13 @@
   "scripts": {
     "start": "node trello.js"
   },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5"
+    "mongoose": "^9.13.4"
   }
 }
