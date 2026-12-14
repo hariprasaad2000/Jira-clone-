@@ -560,7 +560,16 @@ app.put("/issues" , authMiddleware , async function(req,res){
     let nextStatus;
     
     
-    if (issue.status==="up next"){
+    if (req.body.status !== undefined){
+        //the request says which column to move to, forward or back
+        if (!["up next", "in progress", "done"].includes(req.body.status)){
+            res.status(400).json({
+                message: "Not a valid status"
+            })
+            return
+        }
+        nextStatus = req.body.status
+    } else if (issue.status==="up next"){
         nextStatus = "in progress"
     } else if (issue.status ==="in progress"){
 

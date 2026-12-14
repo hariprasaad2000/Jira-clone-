@@ -11,8 +11,8 @@ work as issues that move across a Kanban board (Up Next → In Progress → Done
 - **Members** — admins can add and remove members from an organization
 - **Boards** — organizations contain boards
 - **Issues** — boards contain issues, each with a status (`up next`, `in progress`, `done`)
-- **Kanban board** — a three-column frontend; issues move between columns, with the
-  next status computed on the server
+- **Kanban board** — a three-column frontend; drag issues between columns in either
+  direction (mouse or touch)
 - **Role-based authorization** — only an organization's admin (or members, where
   allowed) can modify its data
 - **Persistent storage** — all data is stored in MongoDB, so it survives server restarts
@@ -23,8 +23,8 @@ work as issues that move across a Kanban board (Up Next → In Progress → Done
 |-----------|---------------------------------------------------|
 | Backend   | Node.js, Express                                  |
 | Database  | MongoDB with Mongoose                             |
-| Auth      | JSON Web Tokens (jsonwebtoken), custom middleware |
-| Frontend  | React, React Router, Vite                         |
+| Auth      | JSON Web Tokens, bcrypt password hashing          |
+| Frontend  | React, React Router, react-dnd, Vite              |
 
 ## Project Structure
 
@@ -122,7 +122,7 @@ Render's IP addresses under Network Access.
 | GET    | `/board?organizationId=`           | List boards for an organization          |
 | POST   | `/issues`                          | Create an issue on a board               |
 | GET    | `/issues?boardId=`                 | List issues for a board                  |
-| PUT    | `/issues`                          | Advance an issue's status                |
+| PUT    | `/issues`                          | Move an issue (`{ issueId, status }`)    |
 
 ## How Authentication Works
 
@@ -135,7 +135,7 @@ Render's IP addresses under Network Access.
 
 ## Known Limitations
 
-- Passwords are stored as plain text; they should be hashed.
+- Database errors inside a route aren't handled yet, so one can restart the server.
 
 ## Author
 

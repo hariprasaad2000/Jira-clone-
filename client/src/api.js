@@ -75,5 +75,5 @@ export const api = {
 
     issues: (boardId) => request("GET", "/issues", { params: { boardId } }).then((d) => d.issues),
     createIssue: (boardId, title) => request("POST", "/issues", { body: { boardId, title } }),
-    advanceIssue: (issueId) => request("PUT", "/issues", { body: { issueId } })
+    moveIssue: (issueId, status) => request("PUT", "/issues", { body: { issueId, status } })
 }
