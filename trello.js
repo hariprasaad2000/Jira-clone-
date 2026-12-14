@@ -1,6 +1,7 @@
 const express = require("express")
 const app = express();
 const jwt = require("jsonwebtoken")
+const bcrypt = require("bcryptjs")
 const { JWT_SECRET } = require("./config")
 const { authMiddleware } = require("./middleware")
 const{userModel ,organizationModel, boardsModel ,issueModel } = require("./models")
@@ -12,10 +13,22 @@ app.use(express.static(__dirname + "/public"));
 
 
 
+//true only when both are non empty text, so nothing unexpected reaches the database or bcrypt
+function validCredentials(username, password){
+    return typeof username === "string" && typeof password === "string" && username !== "" && password !== ""
+}
+
 app.post("/signup" ,  async function(req,res){
 
     const username = req.body.username 
     const password = req.body.password 
+
+    if (!validCredentials(username, password)){
+        res.status(400).json({
+            message: "Username and password are required"
+        })
+        return
+    }
 
     const UserExist = await userModel.findOne({
         username:username
@@ -27,9 +40,10 @@ app.post("/signup" ,  async function(req,res){
         return
     }
 
+    //store a hash, never the real password
     const newUser = await  userModel.create({
         username: username,
-        password : password 
+        password : await bcrypt.hash(password, 10)
     })
 
     res.json({
@@ -45,13 +59,32 @@ app.post("/signin" , async function(req,res){
     const username = req.body.username 
     const password = req.body.password 
 
+    if (!validCredentials(username, password)){
+        res.status(400).json({
+            message: "Username and password are required"
+        })
+        return
+    }
+
     const UserExist =  await userModel.findOne({
-        username: username,
-        password : password 
+        username: username
     })
 
+    let passwordCorrect = false
+    if (UserExist){
+        const isHashed = /^\$2[aby]\$\d\d\$.{53}$/.test(UserExist.password)
 
-    if (!UserExist){
+        if (isHashed){
+            passwordCorrect = await bcrypt.compare(password, UserExist.password)
+        } else if (UserExist.password === password){
+            //account made before passwords were hashed: hash it now
+            passwordCorrect = true
+            UserExist.password = await bcrypt.hash(password, 10)
+            await UserExist.save()
+        }
+    }
+
+    if (!passwordCorrect){
         res.status(403).json({
             message: "Incorrect login credentials"
         })
