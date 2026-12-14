@@ -1,6 +1,7 @@
 const express = require("express")
 const app = express();
 const jwt = require("jsonwebtoken")
+const { JWT_SECRET } = require("./config")
 const { authMiddleware } = require("./middleware")
 const{userModel ,organizationModel, boardsModel ,issueModel } = require("./models")
 
@@ -59,7 +60,7 @@ app.post("/signin" , async function(req,res){
 
     const token = jwt.sign(
         {userId: UserExist.id},
-        "hariprasaad123"
+        JWT_SECRET
     )
 
     res.json({token: token})
