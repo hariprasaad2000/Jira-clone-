@@ -24,24 +24,24 @@ work as issues that move across a Kanban board (Up Next → In Progress → Done
 | Backend   | Node.js, Express                                  |
 | Database  | MongoDB with Mongoose                             |
 | Auth      | JSON Web Tokens (jsonwebtoken), custom middleware |
-| Frontend  | HTML, CSS, JavaScript, axios                      |
+| Frontend  | React, React Router, Vite                         |
 
 ## Project Structure
 
 ```
 trello/
 ├── trello.js          # main server — all routes, starts on port 3008
+├── config.js          # reads JWT_SECRET from the environment or .env
 ├── middleware.js      # authMiddleware: verifies the JWT, sets req.userId
 ├── models.js          # Mongoose schemas and models (User, Organization, Board, Issue)
-└── public/            # frontend, served via express.static
-    ├── signup.html
-    ├── signin.html
-    ├── dashboard.html
-    ├── onboarding.html
-    ├── board.html
-    ├── issues.html
-    ├── members.html
-    └── index.html
+├── client/            # React frontend source
+│   └── src/
+│       ├── api.js     # every request to the backend
+│       ├── App.jsx    # routes and signed-in layout
+│       ├── AddForm.jsx
+│       ├── style.css
+│       └── pages/     # Auth, Dashboard, Organization, Board
+└── public/            # built frontend, served via express.static (don't edit by hand)
 ```
 
 ## Data Model
@@ -62,21 +62,45 @@ To find which organization an issue belongs to, the server traverses
 
 1. Install dependencies:
    ```bash
-   npm install express jsonwebtoken mongoose
+   npm install
    ```
-2. Make sure MongoDB is running locally:
+2. Copy `.env.example` to `.env` and set `JWT_SECRET` to a long random string:
+   ```bash
+   cp .env.example .env
+   ```
+3. Make sure MongoDB is running locally:
    ```bash
    brew services start mongodb-community
    ```
-   The app connects to `mongodb://localhost:27017/Trello`.
-3. Start the server:
+   The app connects to `mongodb://localhost:27017/Trello` unless `MONGODB_URI` is set.
+4. Start the server:
    ```bash
    node trello.js
    ```
-4. Open the app in your browser:
+5. Open the app in your browser:
    ```
-   http://localhost:3008/signup.html
+   http://localhost:3008
    ```
+
+### Changing the frontend
+
+With the server running, start Vite (it forwards API calls to port 3008):
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Run `npm run build` in `client/` before committing. It writes the finished
+files to `public/`, which is what the deployed app serves.
+
+### Deploying (Render)
+
+Set `MONGODB_URI` to a MongoDB Atlas connection string and `JWT_SECRET` to a
+long random string. Build command:
+`npm install`. Start command: `npm start`. Atlas must allow connections from
+Render's IP addresses under Network Access.
 
 ## API Routes
 
@@ -89,8 +113,9 @@ To find which organization an issue belongs to, the server traverses
 ### Protected (require a `token` header)
 | Method | Route                              | Description                              |
 |--------|------------------------------------|------------------------------------------|
-| POST   | `/organization`                    | Create an organization (creator = admin) |
-| GET    | `/organization?organizationId=`    | View an organization (admin only)        |
+| GET    | `/my-organization`                 | List organizations you belong to         |
+| POST   | `/onboarding`                      | Create an organization (creator = admin) |
+| GET    | `/onboarding?organizationId=`      | View an organization (admin only)        |
 | POST   | `/add-member-to-organization`      | Add a member by username (admin only)    |
 | DELETE | `/remove-member-from-organization` | Remove a member by username (admin only) |
 | POST   | `/board`                           | Create a board under an organization     |
@@ -110,10 +135,7 @@ To find which organization an issue belongs to, the server traverses
 
 ## Known Limitations
 
-- The JWT secret and MongoDB connection string are hardcoded; in production these
-  should be environment variables.
-- The app runs locally only. Deploying it would require a cloud database
-  (e.g. MongoDB Atlas) and a host such as Render.
+- Passwords are stored as plain text; they should be hashed.
 
 ## Author
 
